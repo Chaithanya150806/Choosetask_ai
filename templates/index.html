@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskMind AI — Your intelligent personal productivity assistant with AI-powered task prioritization and voice commands." />
+  <title>TaskMind AI — Intelligent Productivity Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- LOADING OVERLAY                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-label="Loading">
+    <div class="spinner-ring"></div>
+    <p class="loading-text">Loading TaskMind AI…</p>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- VOICE STATUS INDICATOR -->
+  <div id="voice-indicator" class="voice-indicator hidden">
+    <div class="voice-pulse-ring"></div>
+    <div class="voice-pulse-dot"></div>
+    <span id="voice-status-text">Listening…</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- AUTH VIEW                                                    -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="view-auth" class="view active" role="main">
+    <div class="auth-bg">
+      <div class="auth-container">
+
+        <!-- Brand Panel -->
+        <div class="auth-brand" aria-hidden="true">
+          <div class="brand-logo-wrap">
+            <span class="brand-logo-icon">🧠</span>
+            <div class="brand-logo-glow"></div>
+          </div>
+          <h1 class="brand-title">TaskMind AI</h1>
+          <p class="brand-tagline">Your intelligent AI-powered productivity companion</p>
+          <ul class="brand-features" aria-label="Features">
+            <li class="brand-feature"><span class="feat-icon">✨</span><span>AI-powered task prioritization</span></li>
+            <li class="brand-feature"><span class="feat-icon">🎤</span><span>Voice command support</span></li>
+            <li class="brand-feature"><span class="feat-icon">📅</span><span>Smart study plan generator</span></li>
+            <li class="brand-feature"><span class="feat-icon">📊</span><span>Real-time insights & analytics</span></li>
+          </ul>
+        </div>
+
+        <!-- Form Panel -->
+        <div class="auth-form-panel">
+          <div class="auth-tabs" role="tablist">
+            <button class="auth-tab active" id="tab-login"   role="tab" aria-selected="true"  onclick="switchAuthTab('login')">Login</button>
+            <button class="auth-tab"        id="tab-signup"  role="tab" aria-selected="false" onclick="switchAuthTab('signup')">Sign Up</button>
+            <div class="auth-tab-indicator" id="tab-indicator"></div>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)" novalidate aria-label="Login form">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input type="text" id="login-username" placeholder="Enter your username" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="login-password" placeholder="Enter your password" required autocomplete="current-password" />
+                <button type="button" class="pw-toggle" onclick="togglePassword('login-password', this)" aria-label="Toggle password visibility" tabindex="-1">
+                  <svg id="eye-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <p id="login-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn-primary btn-full" id="btn-login">
+              <span class="btn-text">Login</span>
+              <div class="btn-loader hidden"></div>
+            </button>
+          </form>
+
+          <!-- Signup Form -->
+          <form id="form-signup" class="auth-form" onsubmit="handleSignup(event)" novalidate aria-label="Sign up form">
+            <div class="form-group">
+              <label for="signup-username">Username</label>
+              <input type="text" id="signup-username" placeholder="Choose a username (min 3 chars)" required />
+            </div>
+            <div class="form-group">
+              <label for="signup-password">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="signup-password" placeholder="Min 6 characters" required />
+                <button type="button" class="pw-toggle" onclick="togglePassword('signup-password', this)" aria-label="Toggle password visibility" tabindex="-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signup-dob">Date of Birth</label>
+              <input type="date" id="signup-dob" required />
+            </div>
+            <p id="signup-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn-primary btn-full" id="btn-signup">
+              <span class="btn-text">Create Account</span>
+              <div class="btn-loader hidden"></div>
+            </button>
+          </form>
+        </div>
+
+      </div><!-- /.auth-container -->
+    </div><!-- /.auth-bg -->
+  </div><!-- /#view-auth -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- DASHBOARD VIEW                                              -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="view-dashboard" class="view" role="main">
+    <div class="app-shell">
+
+      <!-- Top Bar -->
+      <header class="top-bar" role="banner">
+        <button class="icon-btn" id="menu-btn" onclick="togglePanel('menu-panel')" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="top-bar-center">
+          <span class="top-bar-icon" aria-hidden="true">🧠</span>
+          <span class="top-bar-title-text">TaskMind AI</span>
+        </div>
+        <button class="icon-btn avatar-btn" id="profile-btn" onclick="togglePanel('profile-panel')" aria-label="Open profile" aria-expanded="false">
+          <span id="avatar-initials" aria-hidden="true">U</span>
+        </button>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="main-content" id="main-scroll" role="region" aria-label="Task list">
+
+        <!-- Greeting -->
+        <div class="greeting-banner">
+          <div>
+            <p class="greeting-sub">Good <span id="greeting-time">day</span>,</p>
+            <h2 class="greeting-name" id="greeting-username">User</h2>
+          </div>
+          <div class="greeting-emoji" aria-hidden="true">🚀</div>
+        </div>
+
+        <!-- Stats Chips -->
+        <div class="stats-strip" role="region" aria-label="Task statistics">
+          <div class="stat-chip">
+            <span class="stat-num" id="pending-count">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+          <div class="stat-chip stat-chip-success">
+            <span class="stat-num" id="completed-count">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+          <div class="stat-chip stat-chip-warning">
+            <span class="stat-num" id="score-count">—</span>
+            <span class="stat-label">Top Score</span>
+          </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="section-header">
+          <h2 class="section-title">My Tasks</h2>
+          <button class="btn-add" id="fab-btn" onclick="openAddTaskModal()" aria-label="Add new task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Task
+          </button>
+        </div>
+
+        <!-- Task List -->
+        <div id="task-list" class="task-list" role="list" aria-label="Tasks">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State (shown when no tasks) -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-emoji" aria-hidden="true">📋</div>
+          <h3>No tasks yet</h3>
+          <p>Tap "Add Task" or use the voice button to get started!</p>
+          <button class="btn-primary" onclick="openAddTaskModal()" style="margin-top:1rem;">
+            + Add Your First Task
+          </button>
+        </div>
+
+      </main><!-- /.main-content -->
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-btn" id="nav-ai" onclick="openAISuggestion()" aria-label="AI Suggestion">
+          <span class="nav-icon" aria-hidden="true">🤖</span>
+          <span class="nav-label">AI Suggest</span>
+        </button>
+        <button class="nav-btn" id="nav-voice-start" onclick="startVoice()" aria-label="Start voice input">
+          <span class="nav-icon" aria-hidden="true">🎤</span>
+          <span class="nav-label">Voice</span>
+        </button>
+        <button class="nav-btn nav-stop" id="nav-voice-stop" onclick="stopVoice()" aria-label="Stop voice input">
+          <span class="nav-icon" aria-hidden="true">⛔</span>
+          <span class="nav-label">Stop</span>
+        </button>
+        <button class="nav-btn" id="nav-plan" onclick="navigate('plan')" aria-label="Generate study plan">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span class="nav-label">Plan</span>
+        </button>
+        <button class="nav-btn nav-logout" id="nav-logout" onclick="handleLogout()" aria-label="Logout">
+          <span class="nav-icon" aria-hidden="true">🚪</span>
+          <span class="nav-label">Logout</span>
+        </button>
+      </nav>
+
+    </div><!-- /.app-shell -->
+  </div><!-- /#view-dashboard -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- STUDY PLAN VIEW                                             -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="view-plan" class="view" role="main">
+    <div class="plan-shell">
+      <header class="plan-header" role="banner">
+        <button class="icon-btn" onclick="navigate('dashboard')" aria-label="Back to dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <h1 class="plan-title">📅 Study Plan</h1>
+        <button class="icon-btn" onclick="printPlan()" aria-label="Print study plan" title="Print">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+          </svg>
+        </button>
+      </header>
+      <div class="plan-content" id="plan-content">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SIDE PANELS                                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="panel-backdrop" class="panel-backdrop hidden" onclick="closeAllPanels()" aria-hidden="true"></div>
+
+  <!-- Profile Panel -->
+  <aside id="profile-panel" class="side-panel right-panel" role="complementary" aria-label="Profile panel">
+    <div class="panel-header">
+      <h3>Profile</h3>
+      <button class="icon-btn" onclick="closeAllPanels()" aria-label="Close profile panel">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="profile-avatar-lg" id="profile-avatar-lg" aria-hidden="true"></div>
+      <h2 class="profile-name" id="profile-username-display"></h2>
+      <p class="profile-meta" id="profile-dob-display"></p>
+      <p class="profile-meta" id="profile-since-display"></p>
+      <div class="profile-stats-grid">
+        <div class="profile-stat-card">
+          <span class="profile-stat-num success" id="profile-completed-num">0</span>
+          <span class="profile-stat-label">✅ Completed</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="profile-stat-num warning" id="profile-pending-num">0</span>
+          <span class="profile-stat-label">⏳ Pending</span>
+        </div>
+      </div>
+      <div class="insight-bubble">
+        <span class="insight-bubble-icon" aria-hidden="true">💡</span>
+        <p id="profile-insight-text">Complete high-priority tasks first for maximum productivity!</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Menu Panel -->
+  <aside id="menu-panel" class="side-panel left-panel" role="complementary" aria-label="Menu panel">
+    <div class="panel-header">
+      <h3>☰ Menu</h3>
+      <button class="icon-btn" onclick="closeAllPanels()" aria-label="Close menu">✕</button>
+    </div>
+    <div class="panel-body">
+      <nav class="menu-nav" aria-label="Menu items">
+        <button class="menu-item" id="menu-history-btn" onclick="showHistory()">
+          <span aria-hidden="true">📜</span> Task History
+        </button>
+        <button class="menu-item" id="menu-theme-btn" onclick="toggleTheme()">
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+          <span id="theme-label">Light Mode</span>
+        </button>
+        <button class="menu-item menu-danger" onclick="handleLogout()">
+          <span aria-hidden="true">🚪</span> Logout
+        </button>
+      </nav>
+
+      <div id="history-section" class="history-section hidden" role="region" aria-label="Task history">
+        <h4 class="history-heading">✅ Completed Tasks</h4>
+        <div id="history-list"></div>
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- MODALS                                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- Add Task Modal -->
+  <div id="modal-add-task" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+    <div class="modal-overlay" onclick="closeModal('modal-add-task')"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-add-title">➕ Add Task</h3>
+        <button class="icon-btn" onclick="closeModal('modal-add-task')" aria-label="Close modal">✕</button>
+      </div>
+      <form id="form-add-task" onsubmit="handleAddTask(event)" novalidate>
+        <div class="form-group">
+          <label for="task-title">Task Name</label>
+          <input type="text" id="task-title" placeholder="e.g. OS Assignment" required autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="task-deadline">Deadline</label>
+          <input type="datetime-local" id="task-deadline" required />
+        </div>
+        <div class="form-group">
+          <label for="task-priority">
+            Priority
+            <span class="priority-display" id="priority-stars" aria-live="polite">⭐⭐⭐</span>
+          </label>
+          <input type="range" id="task-priority" min="1" max="5" value="3"
+                 class="priority-slider"
+                 oninput="updatePriorityDisplay(this.value)"
+                 aria-label="Task priority 1 to 5" />
+          <div class="priority-labels" aria-hidden="true">
+            <span>1 Low</span>
+            <span>3 Medium</span>
+            <span>5 Critical</span>
+          </div>
+        </div>
+        <p id="task-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn-primary btn-full" id="btn-add-task">
+          <span class="btn-text">Add Task</span>
+          <div class="btn-loader hidden"></div>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Suggestion Modal -->
+  <div id="modal-ai" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-ai-title">
+    <div class="modal-overlay" onclick="closeModal('modal-ai')"></div>
+    <div class="modal-card ai-modal-card">
+      <div class="modal-header">
+        <h3 id="modal-ai-title">🤖 AI Suggestion</h3>
+        <button class="icon-btn" onclick="closeModal('modal-ai')" aria-label="Close AI panel">✕</button>
+      </div>
+      <div class="ai-body">
+        <div class="ai-no-tasks hidden" id="ai-no-tasks">
+          <div class="ai-empty-icon" aria-hidden="true">🎉</div>
+          <p>You're all caught up! Add tasks to get AI suggestions.</p>
+        </div>
+        <div id="ai-suggestion-content">
+          <p class="ai-focus-label">You should focus on:</p>
+          <div class="ai-focus-card">
+            <h2 id="ai-task-name" class="ai-task-name"></h2>
+          </div>
+          <p class="ai-reasoning" id="ai-reasoning"></p>
+          <div id="ai-insights" class="ai-insights"></div>
+        </div>
+      </div>
+      <button class="btn-primary btn-full" onclick="closeModal('modal-ai')" style="margin-top:1rem;">
+        Got it! 🎯
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- SCRIPTS                                                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <script src="/static/js/ui.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/tasks.js"></script>
+  <script src="/static/js/voice.js"></script>
+  <script src="/static/js/planner.js"></script>
+
+</body>
+</html>
